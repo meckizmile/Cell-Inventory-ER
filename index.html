@@ -1591,7 +1591,7 @@
       height: 66vh;
       max-height: 66vh;
       padding: 8px;
-      padding-bottom: 106px;
+      padding-bottom: 150px;
       overflow-anchor: none;
     }
 	
@@ -1672,7 +1672,7 @@
     /* Quick Toolbar Mobile: Terpusat & Terpisah Jelas Electrode | Electrolyte */
     .mobile-quick-bar {
     position: fixed;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(72px + env(safe-area-inset-bottom, 0px));
       left: 0;
       right: 0;
       margin: 0 auto;
@@ -3928,35 +3928,24 @@
   }
 
   function cycleCellElectrolyteClick(e, gId, cNum) {
-    if (e) e.stopPropagation();
+   if (e) e.stopPropagation();
     let grp = getGroupById(gId);
     if (!grp || isMachineGroupObj(grp)) return;
     let cell = grp.cells[cNum - 1];
     if (!cell) return;
 
-    saveState();
-    const currentLvl = Number(cell.electrolyteLevel) || 0;
-    const nextLvl = ELECTROLYTE_STEPS.find(step => step > currentLvl) ?? 0;
-    cell.electrolyteLevel = nextLvl;
-
-    let clearedCathode = false;
-    if (!isGroupCharging(grp) && nextLvl > 10 && cell.cathodeStatus && cell.cathodeStatus !== 'NONE') {
-      cell.cathodeStatus = 'NONE';
-      clearedCathode = true;
-    }
-
+    // Hanya pilih cell dan tampilkan toolbar, tanpa mengubah level elektrolit
     selectionAnchor = { groupId: gId, cellNum: cNum };
     activeSelectedCell = { groupId: gId, cellNum: cNum };
     selectedCellsList = [{ groupId: gId, cellNum: cNum }];
 
-    document.body.classList.add('is-mobile-editing');
-	document.getElementById('inspectorControls').style.display = 'flex';
-    let mb = document.getElementById('mobileQuickBar');
+    const insp = document.getElementById('inspectorControls');
+    if (insp) insp.style.display = 'flex';
+    const mb = document.getElementById('mobileQuickBar');
     if (mb) mb.style.display = 'flex';
 
-    updateCellDOM(gId, cNum);
     updateSelectionUI(false);
-    recalculateStats();
+  }
 
     if (clearedCathode) {
       showToast(currentLang === 'id'
@@ -4530,9 +4519,9 @@
       return grp && !isMachineGroupObj(grp);
     });
     if (targets.length === 0) return;
-    saveState();
 
     const lvl = Number(val) || 0;
+    saveState();
     let clearedCathodeCount = 0;
 
     for (let i = 0; i < targets.length; i++) {
@@ -4555,8 +4544,8 @@
 
     if (clearedCathodeCount > 0) {
       showToast(currentLang === 'id'
-        ? `ℹ️ Elektrolit > 10% hanya untuk Anode: CATH/SS dihapus (${clearedCathodeCount} cell)`
-        : `ℹ️ Electrolyte > 10% is Anode-only: CATH/SS cleared (${clearedCathodeCount} cell)`);
+        ? `ℹ️ Elektrolit lebih dari 10% hanya untuk Anode: CATH/SS dihapus (${clearedCathodeCount} cell)`
+        : `ℹ️ Electrolyte above 10% is Anode-only: CATH/SS cleared (${clearedCathodeCount} cell)`);
     }
 
     let actionTxt = currentLang === 'id'
