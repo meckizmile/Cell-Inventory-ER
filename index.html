@@ -1672,7 +1672,7 @@
     /* Quick Toolbar Mobile: Terpusat & Terpisah Jelas Electrode | Electrolyte */
     .mobile-quick-bar {
     position: fixed;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(15vh + env(safe-area-inset-bottom, 0px));
       left: 0;
       right: 0;
       margin: 0 auto;
@@ -4421,7 +4421,9 @@
       String(activeSelectedCell.groupId) === String(gId) &&
       activeSelectedCell.cellNum === cNum;
 
-    if (isAlreadySingleSelected) {
+    const isMobileView = window.innerWidth <= 900;
+
+    if (isAlreadySingleSelected && !isMobileView) {
       let grp = getGroupById(gId);
       if (grp && !isMachineGroupObj(grp)) {
         cycleCellElectrolyteClick(null, gId, cNum);
